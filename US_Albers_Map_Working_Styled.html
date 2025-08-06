@@ -1,0 +1,849 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Styled US Map with amCharts</title>
+  <meta charset="utf-8" />
+  <script src="https://cdn.amcharts.com/lib/5/index.js"></script>
+  <script src="https://cdn.amcharts.com/lib/5/map.js"></script>
+  <script src="https://cdn.amcharts.com/lib/5/geodata/usaLow.js"></script>
+  <script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      background-color: #1e2235;
+    }
+    #chartdiv {
+      width: 100%;
+      height: 100vh;
+    }
+    .legend {
+      position: absolute;
+      bottom: 30px;
+      left: 30px;
+      background: rgba(0, 0, 0, 0.6);
+      color: white;
+      padding: 10px;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      border-radius: 5px;
+    }
+    .legend-item {
+      margin: 5px 0;
+    }
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    .dot-filled {
+      background-color: #FF6F2C;
+    }
+    .dot-ring {
+      border: 2px solid #FF6F2C;
+    }
+  </style>
+</head>
+<body>
+  <div id="chartdiv"></div>
+  <div class="legend">
+    <div class="legend-item"><span class="dot dot-filled"></span>Within 50 miles of billing location</div>
+    <div class="legend-item"><span class="dot dot-ring"></span>50+ miles from billing location</div>
+  </div>
+  <script>
+    am5.ready(function() {
+      var root = am5.Root.new("chartdiv");
+      root.setThemes([ am5themes_Animated.new(root) ]);
+
+      var chart = root.container.children.push(
+        am5map.MapChart.new(root, {
+          panX: "rotateX",
+          panY: "rotateY",
+          projection: am5map.geoAlbersUsa()
+        })
+      );
+
+      var usaSeries = chart.series.push(
+        am5map.MapPolygonSeries.new(root, {
+          geoJSON: am5geodata_usaLow
+        })
+      );
+
+      usaSeries.mapPolygons.template.setAll({
+        fill: am5.color(0x2a2f4a),
+        stroke: am5.color(0xffffff),
+        strokeWidth: 0.5
+      });
+
+      var pointSeries = chart.series.push(
+        am5map.MapPointSeries.new(root, {
+          latitudeField: "latitude",
+          longitudeField: "longitude"
+        })
+      );
+
+      pointSeries.bullets.push(function(root, dataItem) {
+        var type = dataItem.dataContext.type;
+        var circle = am5.Circle.new(root, {
+          radius: type === "near" ? 5 : 6,
+          fill: type === "near" ? am5.color(0xFF6F2C) : am5.color(0x1e2235),
+          stroke: am5.color(0xFF6F2C),
+          strokeWidth: 2
+        });
+        return am5.Bullet.new(root, { sprite: circle });
+      });
+
+      pointSeries.data.setAll([
+  {
+    "title": "Birmingham",
+    "latitude": 33.543682,
+    "longitude": -86.779633,
+    "type": "near"
+  },
+  {
+    "title": "Huntsville",
+    "latitude": 34.738228,
+    "longitude": -86.601791,
+    "type": "far"
+  },
+  {
+    "title": "Mobile",
+    "latitude": 30.695366,
+    "longitude": -88.039894,
+    "type": "far"
+  },
+  {
+    "title": "Anchorage",
+    "latitude": 61.217381,
+    "longitude": -149.863129,
+    "type": "near"
+  },
+  {
+    "title": "Phoenix",
+    "latitude": 33.448376,
+    "longitude": -112.074036,
+    "type": "near"
+  },
+  {
+    "title": "Little Rock",
+    "latitude": 34.746483,
+    "longitude": -92.289597,
+    "type": "near"
+  },
+  {
+    "title": "Fayetteville",
+    "latitude": 36.082157,
+    "longitude": -94.171852,
+    "type": "near"
+  },
+  {
+    "title": "Redding",
+    "latitude": 40.58654,
+    "longitude": -122.391678,
+    "type": "far"
+  },
+  {
+    "title": "Sacramento",
+    "latitude": 38.575764,
+    "longitude": -121.478851,
+    "type": "far"
+  },
+  {
+    "title": "San Jose",
+    "latitude": 37.33548,
+    "longitude": -121.893028,
+    "type": "far"
+  },
+  {
+    "title": "Los Angeles",
+    "latitude": 34.052235,
+    "longitude": -118.243683,
+    "type": "near"
+  },
+  {
+    "title": "San Diego",
+    "latitude": 32.715736,
+    "longitude": -117.161087,
+    "type": "far"
+  },
+  {
+    "title": "Fresno",
+    "latitude": 36.746841,
+    "longitude": -119.772591,
+    "type": "far"
+  },
+  {
+    "title": "Denver",
+    "latitude": 39.742043,
+    "longitude": -104.991531,
+    "type": "near"
+  },
+  {
+    "title": "Colorado Springs",
+    "latitude": 38.859055,
+    "longitude": -104.813499,
+    "type": "near"
+  },
+  {
+    "title": "Hartford",
+    "latitude": 41.76371,
+    "longitude": -72.685097,
+    "type": "near"
+  },
+  {
+    "title": "New Haven",
+    "latitude": 41.310726,
+    "longitude": -72.929916,
+    "type": "near"
+  },
+  {
+    "title": "Wilmington",
+    "latitude": 39.739071,
+    "longitude": -75.539787,
+    "type": "near"
+  },
+  {
+    "title": "Dover",
+    "latitude": 39.161079,
+    "longitude": -75.525681,
+    "type": "near"
+  },
+  {
+    "title": "Miami",
+    "latitude": 25.761681,
+    "longitude": -80.191788,
+    "type": "near"
+  },
+  {
+    "title": "Tampa",
+    "latitude": 27.964157,
+    "longitude": -82.452606,
+    "type": "far"
+  },
+  {
+    "title": "Orlando",
+    "latitude": 28.538336,
+    "longitude": -81.379234,
+    "type": "near"
+  },
+  {
+    "title": "Jacksonville",
+    "latitude": 30.332184,
+    "longitude": -81.655647,
+    "type": "near"
+  },
+  {
+    "title": "Pensacola",
+    "latitude": 30.433283,
+    "longitude": -87.240372,
+    "type": "near"
+  },
+  {
+    "title": "Tallahassee",
+    "latitude": 30.455,
+    "longitude": -84.253334,
+    "type": "near"
+  },
+  {
+    "title": "Atlanta",
+    "latitude": 33.753746,
+    "longitude": -84.38633,
+    "type": "far"
+  },
+  {
+    "title": "Savannah",
+    "latitude": 32.076176,
+    "longitude": -81.088371,
+    "type": "near"
+  },
+  {
+    "title": "Macon",
+    "latitude": 32.838131,
+    "longitude": -83.634705,
+    "type": "near"
+  },
+  {
+    "title": "Honolulu",
+    "latitude": 21.315603,
+    "longitude": -157.858093,
+    "type": "near"
+  },
+  {
+    "title": "Boise",
+    "latitude": 43.618881,
+    "longitude": -116.215019,
+    "type": "near"
+  },
+  {
+    "title": "Chicago",
+    "latitude": 41.881832,
+    "longitude": -87.623177,
+    "type": "far"
+  },
+  {
+    "title": "Springfield",
+    "latitude": 39.799999,
+    "longitude": -89.650002,
+    "type": "near"
+  },
+  {
+    "title": "Fort Wayne",
+    "latitude": 41.093842,
+    "longitude": -85.139236,
+    "type": "near"
+  },
+  {
+    "title": "Indianapolis",
+    "latitude": 39.791,
+    "longitude": -86.148003,
+    "type": "far"
+  },
+  {
+    "title": "Des Moines",
+    "latitude": 41.588821,
+    "longitude": -93.620308,
+    "type": "far"
+  },
+  {
+    "title": "Cedar Rapids",
+    "latitude": 41.97805,
+    "longitude": -91.669861,
+    "type": "far"
+  },
+  {
+    "title": "Wichita",
+    "latitude": 37.923931,
+    "longitude": -99.416618,
+    "type": "near"
+  },
+  {
+    "title": "Lexington",
+    "latitude": 38.040585,
+    "longitude": -84.503716,
+    "type": "near"
+  },
+  {
+    "title": "Louisville",
+    "latitude": 38.328732,
+    "longitude": -85.764771,
+    "type": "far"
+  },
+  {
+    "title": "Paducah",
+    "latitude": 37.086678,
+    "longitude": -88.60405,
+    "type": "near"
+  },
+  {
+    "title": "New Orleans",
+    "latitude": 29.951065,
+    "longitude": -90.071533,
+    "type": "near"
+  },
+  {
+    "title": "Shreveport",
+    "latitude": 32.523659,
+    "longitude": -93.763504,
+    "type": "near"
+  },
+  {
+    "title": "Alexandria",
+    "latitude": 31.284788,
+    "longitude": -92.471176,
+    "type": "near"
+  },
+  {
+    "title": "Portland",
+    "latitude": 43.680031,
+    "longitude": -70.310425,
+    "type": "far"
+  },
+  {
+    "title": "Bangor",
+    "latitude": 44.808147,
+    "longitude": -68.795013,
+    "type": "near"
+  },
+  {
+    "title": "Baltimore",
+    "latitude": 39.299236,
+    "longitude": -76.609383,
+    "type": "far"
+  },
+  {
+    "title": "Frederick",
+    "latitude": 39.412327,
+    "longitude": -77.425461,
+    "type": "near"
+  },
+  {
+    "title": "Boston",
+    "latitude": 42.361145,
+    "longitude": -71.057083,
+    "type": "near"
+  },
+  {
+    "title": "Springfield",
+    "latitude": 42.101391,
+    "longitude": -72.590279,
+    "type": "near"
+  },
+  {
+    "title": "Detroit",
+    "latitude": 42.331429,
+    "longitude": -83.045753,
+    "type": "near"
+  },
+  {
+    "title": "Grand Rapids",
+    "latitude": 42.963795,
+    "longitude": -85.670006,
+    "type": "far"
+  },
+  {
+    "title": "Traverse City",
+    "latitude": 44.763103,
+    "longitude": -85.627327,
+    "type": "far"
+  },
+  {
+    "title": "Minneapolis",
+    "latitude": 44.986656,
+    "longitude": -93.258133,
+    "type": "far"
+  },
+  {
+    "title": "Grand Rapids",
+    "latitude": 47.24041,
+    "longitude": -93.521255,
+    "type": "far"
+  },
+  {
+    "title": "Meridian",
+    "latitude": 32.364311,
+    "longitude": -88.703659,
+    "type": "near"
+  },
+  {
+    "title": "Jackson",
+    "latitude": 32.298756,
+    "longitude": -90.184807,
+    "type": "far"
+  },
+  {
+    "title": "Hattiesburg",
+    "latitude": 31.32712,
+    "longitude": -89.290337,
+    "type": "near"
+  },
+  {
+    "title": "Springfield",
+    "latitude": 37.210388,
+    "longitude": -93.297256,
+    "type": "near"
+  },
+  {
+    "title": "St Louis",
+    "latitude": 38.627003,
+    "longitude": -90.199402,
+    "type": "near"
+  },
+  {
+    "title": "Kansas City",
+    "latitude": 39.099724,
+    "longitude": -94.578331,
+    "type": "near"
+  },
+  {
+    "title": "Billings",
+    "latitude": 45.787636,
+    "longitude": -108.489304,
+    "type": "near"
+  },
+  {
+    "title": "Butte",
+    "latitude": 46.003822,
+    "longitude": -112.534775,
+    "type": "near"
+  },
+  {
+    "title": "Great Falls",
+    "latitude": 47.506187,
+    "longitude": -111.283691,
+    "type": "far"
+  },
+  {
+    "title": "Omaha",
+    "latitude": 41.25716,
+    "longitude": -95.995102,
+    "type": "near"
+  },
+  {
+    "title": "Las Vegas",
+    "latitude": 36.18811,
+    "longitude": -115.176468,
+    "type": "near"
+  },
+  {
+    "title": "Reno",
+    "latitude": 39.530895,
+    "longitude": -119.814972,
+    "type": "near"
+  },
+  {
+    "title": "Concord",
+    "latitude": 43.208137,
+    "longitude": -71.537572,
+    "type": "near"
+  },
+  {
+    "title": "Littleton",
+    "latitude": 44.30617,
+    "longitude": -71.77009,
+    "type": "far"
+  },
+  {
+    "title": "Newark",
+    "latitude": 40.735657,
+    "longitude": -74.172363,
+    "type": "near"
+  },
+  {
+    "title": "Atlantic City",
+    "latitude": 39.370121,
+    "longitude": -74.438942,
+    "type": "far"
+  },
+  {
+    "title": "Albuquerque",
+    "latitude": 35.106766,
+    "longitude": -106.629181,
+    "type": "far"
+  },
+  {
+    "title": "New York City",
+    "latitude": 40.73061,
+    "longitude": -73.935242,
+    "type": "near"
+  },
+  {
+    "title": "Albany",
+    "latitude": 42.65258,
+    "longitude": -73.756233,
+    "type": "near"
+  },
+  {
+    "title": "Buffalo",
+    "latitude": 42.88023,
+    "longitude": -78.878738,
+    "type": "far"
+  },
+  {
+    "title": "Syracuse",
+    "latitude": 43.088947,
+    "longitude": -76.15448,
+    "type": "far"
+  },
+  {
+    "title": "Charlotte",
+    "latitude": 35.227085,
+    "longitude": -80.843124,
+    "type": "far"
+  },
+  {
+    "title": "Greensboro",
+    "latitude": 36.044659,
+    "longitude": -79.766235,
+    "type": "far"
+  },
+  {
+    "title": "Willmington",
+    "latitude": 34.225727,
+    "longitude": -77.94471,
+    "type": "near"
+  },
+  {
+    "title": "Raleigh",
+    "latitude": 35.787743,
+    "longitude": -78.644257,
+    "type": "near"
+  },
+  {
+    "title": "Bismarck",
+    "latitude": 46.825905,
+    "longitude": -100.778275,
+    "type": "near"
+  },
+  {
+    "title": "Fargo",
+    "latitude": 46.877186,
+    "longitude": -96.789803,
+    "type": "far"
+  },
+  {
+    "title": "Cincinnati",
+    "latitude": 39.103119,
+    "longitude": -84.512016,
+    "type": "far"
+  },
+  {
+    "title": "Columbus",
+    "latitude": 39.983334,
+    "longitude": -82.98333,
+    "type": "near"
+  },
+  {
+    "title": "Cleveland",
+    "latitude": 41.505493,
+    "longitude": -81.68129,
+    "type": "near"
+  },
+  {
+    "title": "Tulsa",
+    "latitude": 36.15398,
+    "longitude": -95.992775,
+    "type": "near"
+  },
+  {
+    "title": "Oklahoma City",
+    "latitude": 35.481918,
+    "longitude": -97.508469,
+    "type": "near"
+  },
+  {
+    "title": "Portland",
+    "latitude": 45.523064,
+    "longitude": -122.676483,
+    "type": "far"
+  },
+  {
+    "title": "Eugene",
+    "latitude": 44.052071,
+    "longitude": -123.086754,
+    "type": "far"
+  },
+  {
+    "title": "Pittsburgh",
+    "latitude": 40.440624,
+    "longitude": -79.995888,
+    "type": "far"
+  },
+  {
+    "title": "Philadelphia",
+    "latitude": 39.952583,
+    "longitude": -75.165222,
+    "type": "near"
+  },
+  {
+    "title": "Harrisburg",
+    "latitude": 40.26368,
+    "longitude": -76.890739,
+    "type": "near"
+  },
+  {
+    "title": "Scranton",
+    "latitude": 41.411835,
+    "longitude": -75.665245,
+    "type": "far"
+  },
+  {
+    "title": "Providence",
+    "latitude": 41.825226,
+    "longitude": -71.418884,
+    "type": "far"
+  },
+  {
+    "title": "Narragansett",
+    "latitude": 41.447807,
+    "longitude": -71.450188,
+    "type": "near"
+  },
+  {
+    "title": "Charleston",
+    "latitude": 32.776566,
+    "longitude": -79.930923,
+    "type": "far"
+  },
+  {
+    "title": "Greenville",
+    "latitude": 34.852619,
+    "longitude": -82.394012,
+    "type": "near"
+  },
+  {
+    "title": "Sioux Falls",
+    "latitude": 43.536388,
+    "longitude": -96.731667,
+    "type": "near"
+  },
+  {
+    "title": "Rapid City",
+    "latitude": 44.080544,
+    "longitude": -103.231018,
+    "type": "near"
+  },
+  {
+    "title": "Memphis",
+    "latitude": 35.1175,
+    "longitude": -89.971107,
+    "type": "near"
+  },
+  {
+    "title": "Nashville",
+    "latitude": 36.174465,
+    "longitude": -86.76796,
+    "type": "near"
+  },
+  {
+    "title": "Knoxville",
+    "latitude": 35.964668,
+    "longitude": -83.926453,
+    "type": "near"
+  },
+  {
+    "title": "Chattanooga",
+    "latitude": 35.045631,
+    "longitude": -85.309677,
+    "type": "far"
+  },
+  {
+    "title": "Amarillo",
+    "latitude": 35.199165,
+    "longitude": -101.845276,
+    "type": "near"
+  },
+  {
+    "title": "Midland",
+    "latitude": 32.000507,
+    "longitude": -102.077408,
+    "type": "near"
+  },
+  {
+    "title": "Dallas",
+    "latitude": 32.779167,
+    "longitude": -96.808891,
+    "type": "far"
+  },
+  {
+    "title": "Austin",
+    "latitude": 30.266666,
+    "longitude": -97.73333,
+    "type": "near"
+  },
+  {
+    "title": "Houston",
+    "latitude": 29.749907,
+    "longitude": -95.358421,
+    "type": "near"
+  },
+  {
+    "title": "San Antonio",
+    "latitude": 29.424349,
+    "longitude": -98.491142,
+    "type": "far"
+  },
+  {
+    "title": "Salt Lake City",
+    "latitude": 40.758701,
+    "longitude": -111.876183,
+    "type": "near"
+  },
+  {
+    "title": "Montpelier",
+    "latitude": 44.260059,
+    "longitude": -72.575386,
+    "type": "near"
+  },
+  {
+    "title": "Norfolk",
+    "latitude": 36.850769,
+    "longitude": -76.285873,
+    "type": "near"
+  },
+  {
+    "title": "Richmond",
+    "latitude": 37.54129,
+    "longitude": -77.434769,
+    "type": "near"
+  },
+  {
+    "title": "Roanoke",
+    "latitude": 37.270969,
+    "longitude": -79.941429,
+    "type": "far"
+  },
+  {
+    "title": "Alexandria",
+    "latitude": 38.82045,
+    "longitude": -77.050552,
+    "type": "far"
+  },
+  {
+    "title": "Spokane",
+    "latitude": 47.658779,
+    "longitude": -117.426048,
+    "type": "far"
+  },
+  {
+    "title": "Seattle",
+    "latitude": 47.608013,
+    "longitude": -122.335167,
+    "type": "far"
+  },
+  {
+    "title": "Morgantown",
+    "latitude": 39.629524,
+    "longitude": -79.955894,
+    "type": "far"
+  },
+  {
+    "title": "Charleston",
+    "latitude": 38.349819,
+    "longitude": -81.632622,
+    "type": "near"
+  },
+  {
+    "title": "Milwaukee",
+    "latitude": 43.038902,
+    "longitude": -87.906471,
+    "type": "far"
+  },
+  {
+    "title": "Madison",
+    "latitude": 43.073051,
+    "longitude": -89.40123,
+    "type": "near"
+  },
+  {
+    "title": "Green Bay",
+    "latitude": 44.513332,
+    "longitude": -88.015831,
+    "type": "far"
+  },
+  {
+    "title": "Cheyenne",
+    "latitude": 41.161079,
+    "longitude": -104.80545,
+    "type": "far"
+  },
+  {
+    "title": "Casper",
+    "latitude": 42.86663,
+    "longitude": -106.31308,
+    "type": "near"
+  },
+  {
+    "title": "Jackson",
+    "latitude": 43.582767,
+    "longitude": -110.821999,
+    "type": "near"
+  }
+]);
+    });
+  </script>
+</body>
+</html>
